@@ -1,6 +1,13 @@
 [
   {
     "year": 2026,
+    "citation": "L. Miao<sup>#</sup>, H. Huang<sup>#</sup>, and D. Hu<sup>*</sup>, Benchmarking Trajectory-Based Nonadiabatic Dynamics Methods on the Molecular Tully Models. J. Phys. Chem. Lett., 2026, DOI: 10.1021/acs.jpclett.6c02543.",
+    "pdf": "assets/papers/2026_Miao_JPCL.pdf",
+    "si": "assets/si/2026_Miao_JPCL_SI.pdf",
+    "url": "https://doi.org/10.1021/acs.jpclett.6c02543"
+  },
+  {
+    "year": 2026,
     "citation": "J. Wang, D. Hu<sup>*</sup>, and Y.-J. Liu<sup>*</sup>, Theoretical Study on the Catalytic Mechanism of Oxyluciferin Hydrolysis by Luciferin-Regenerating Enzyme in Firefly Bioluminescence Substrate Regeneration. Photochem. Photobiol., 2026, DOI: 10.1111/php.70152.",
     "pdf": "assets/papers/2026_Wang_PP.pdf",
     "url": "https://doi.org/10.1111/php.70152"
