@@ -11,7 +11,7 @@
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=2.0" />
+  <link rel="stylesheet" href="assets/css/style.css?v=2.2" />
 
 </head>
 
@@ -47,6 +47,23 @@
     <div id="galleryGrid" class="row g-4 gallery-grid reveal-stagger"></div>
   </main>
 
+  <div id="galleryLightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-label="Image preview">
+    <button type="button" class="lightbox-close" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous image">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <figure class="lightbox-content m-0">
+      <img id="lightboxImg" src="" alt="" />
+      <figcaption id="lightboxCaption" class="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav lightbox-next" aria-label="Next image">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+
 
   <footer class="footer py-4 mt-5">
     <div class="container small text-center">
@@ -62,16 +79,107 @@
       const res = await fetch('assets/data/gallery.json?v=' + Date.now());
       const items = await res.json();
       const grid = document.getElementById('galleryGrid');
-      grid.innerHTML = items.map(it => `
-    <div class="col-sm-6 col-lg-4 reveal">
-      <div class="card card-hover border-0 shadow-sm h-100">
-        <img src="${it.src}" class="card-img-top" alt="${it.caption || 'photo'}" loading="lazy">
-        <div class="card-body">
-          <div class="small text-muted">${it.caption || ''}</div>
-        </div>
-      </div>
-    </div>
-  `).join('');
+      const lightbox = document.getElementById('galleryLightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const closeBtn = lightbox.querySelector('.lightbox-close');
+      const prevBtn = lightbox.querySelector('.lightbox-prev');
+      const nextBtn = lightbox.querySelector('.lightbox-next');
+
+      let currentIndex = 0;
+
+      function showImage(index) {
+        if (!items.length) return;
+        currentIndex = (index + items.length) % items.length;
+        const item = items[currentIndex];
+        lightboxImg.src = item.src;
+        lightboxImg.alt = item.caption || 'photo';
+        lightboxCaption.textContent = item.caption || '';
+        const hasMultiple = items.length > 1;
+        prevBtn.hidden = !hasMultiple;
+        nextBtn.hidden = !hasMultiple;
+      }
+
+      function openLightbox(index) {
+        showImage(index);
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      grid.innerHTML = '';
+      items.forEach((it, idx) => {
+        const col = document.createElement('div');
+        col.className = 'col-sm-6 col-lg-4 reveal';
+
+        const card = document.createElement('div');
+        card.className = 'card card-hover border-0 shadow-sm h-100 gallery-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', it.caption ? `放大查看：${it.caption}` : '放大查看图片');
+
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'gallery-img-wrap';
+
+        const img = document.createElement('img');
+        img.src = it.src;
+        img.className = 'card-img-top';
+        img.alt = it.caption || 'photo';
+        img.loading = 'lazy';
+
+        const zoomHint = document.createElement('span');
+        zoomHint.className = 'gallery-zoom-hint';
+        zoomHint.innerHTML = '<i class="bi bi-zoom-in"></i>';
+
+        imgWrap.appendChild(img);
+        imgWrap.appendChild(zoomHint);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+
+        const cap = document.createElement('div');
+        cap.className = 'small text-muted';
+        cap.textContent = it.caption || '';
+
+        body.appendChild(cap);
+        card.appendChild(imgWrap);
+        card.appendChild(body);
+        col.appendChild(card);
+        grid.appendChild(col);
+
+        card.addEventListener('click', () => openLightbox(idx));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(idx);
+          }
+        });
+      });
+
+      closeBtn.addEventListener('click', closeLightbox);
+      prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showImage(currentIndex - 1);
+      });
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showImage(currentIndex + 1);
+      });
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft' && items.length > 1) showImage(currentIndex - 1);
+        else if (e.key === 'ArrowRight' && items.length > 1) showImage(currentIndex + 1);
+      });
 
       // Re-observe newly created reveal elements
       const revealEls = grid.querySelectorAll('.reveal');
